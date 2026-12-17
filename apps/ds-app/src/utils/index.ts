@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/react';
 import { destroyAppMenu } from './menu';
 import { destroyTray } from './tray';
 import useAppStore from '@/store/app';
+import { TargetSizeUnit } from '@/constants';
 export const validTinifyExts = [
   'png',
   'jpg',
@@ -178,3 +179,14 @@ export async function reloadApp() {
 
 // Usage analytics are switched off (see hooks/useReport.ts).
 export const report = (_event: string, _payload?: Record<string, any>) => {};
+
+/** Target file size in bytes (1 KB = 1024 bytes, as Windows shows sizes). */
+export const targetSizeToBytes = (value: number, unit: TargetSizeUnit) =>
+  Math.round(value * (unit === TargetSizeUnit.MB ? 1024 * 1024 : 1024));
+
+/** Target size in bytes from the settings, or undefined when it is off. */
+export const getTargetSizeBytes = (enable: boolean, value: number, unit: TargetSizeUnit) =>
+  enable && value > 0 ? targetSizeToBytes(value, unit) : undefined;
+
+/** Label for a target size, e.g. "500 KB" or "1.5 MB". */
+export const formatTargetSize = (value: number, unit: TargetSizeUnit) => `${value} ${unit}`;

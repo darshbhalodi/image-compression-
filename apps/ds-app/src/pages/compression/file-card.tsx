@@ -211,6 +211,7 @@ function FileCard(props: FileCardProps) {
           file.compressedBytesSize = 0;
           file.compressedDiskSize = 0;
           file.formattedCompressedBytesSize = '';
+          file.targetSizeReached = undefined;
           file.assetPath = convertFileSrc(file.path);
           file.outputPath = '';
           file.originalTempPath = '';
@@ -345,6 +346,13 @@ function FileCard(props: FileCardProps) {
             </Tooltip>
             {file.status === ICompressor.Status.Completed && file.compressedBytesSize && (
               <span className='text-[12px] text-gray-500'>{file.formattedCompressedBytesSize}</span>
+            )}
+            {file.status === ICompressor.Status.Completed && file.targetSizeReached === false && (
+              <Tooltip title={t('page.compression.target_size.not_reached_tip')}>
+                <span className='text-[12px] font-semibold text-amber-500'>
+                  {t('page.compression.target_size.not_reached')}
+                </span>
+              </Tooltip>
             )}
           </div>
           {file.status === ICompressor.Status.Completed && file.compressRate ? (

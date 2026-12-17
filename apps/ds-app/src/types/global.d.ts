@@ -42,6 +42,8 @@ declare global {
     saveType?: CompressionOutputMode;
     convertResults?: ConvertResult[];
     ssim: number;
+    /** Target size mode: false when the file could not be made small enough. */
+    targetSizeReached?: boolean;
   }
 }
 

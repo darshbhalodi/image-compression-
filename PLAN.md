@@ -97,19 +97,16 @@ From the analysis of the PicSharp code:
 - **Done when:** each fix has been checked by hand on Windows.
 
 ### Phase 4 — Compress to a target size (core feature, about 2–3 days)
-**Setting:** "Max file size" = off / 300 KB / 500 KB / 1 MB / 2 MB / custom, in KB or MB.
-
-**Algorithm**, a new sidecar service `services/compress/target-size.ts`:
-1. Decode once, auto-rotate, convert to sRGB.
-2. Search for the JPEG quality (mozjpeg) between 95 and 60 that gives the largest file still under the target. That takes about 6–7 encodes, done in memory.
-3. If quality 60 is still too big, shrink the longest side by 15% and repeat. Stop at 800 px.
-4. If the original is already under the target, keep it (or copy it, depending on the save mode).
-5. Return the final quality, the dimensions, and the size.
-
-**Files:**
-- Sidecar: new controller `/api/compress/target-size`, a new task type in `workers/dispatcher.ts`, and the service above.
-- App: `constants.ts` (new `SettingsKey`s), `store/settings.ts`, `resources/settings.default.json`, `utils/compressor.ts` (route to the new endpoint when a target is set), new settings UI `pages/settings/compression/target-size.tsx`, and i18n strings.
-- File card: show "48.2 MB → 980 KB ✓ (q82, 3000px)".
+**Status: done (first version).** Works for JPG, PNG, WebP, AVIF and TIFF in both Compress and Watch mode.
+- [x] **Setting:** "Target File Size" in Settings → Compression (switch, number, KB/MB), plus a quick picker in the compress toolbar: off / 100 KB / 200 KB / 500 KB / 1 MB / 2 MB / 5 MB / custom. 1 KB = 1024 bytes, as Windows shows sizes.
+- [x] **Sidecar:** `services/compress/target-size.ts`, called from the shared `saveImage()`, so every format route supports `options.target_size` (bytes); no separate endpoint was needed.
+  - Lossy formats: decode once to raw pixels, then find the highest quality (60–95) that fits; if quality 60 is too big, scale down (step from the size ratio, 10–50% per step, never below 800 px on the long side); as a last resort go down to quality 20.
+  - PNG: palette quality barely changes PNG size, so it tries lossless, then 256 colours, then scales down, then fewer colours.
+  - The camera rotation flag is kept so portrait photos stay upright.
+  - Target mode ignores the "compression rate limit" and keeps whichever file is smaller (an original already under the target is left alone).
+- [x] **App:** target mode always compresses locally (TinyPNG can't aim for a size) and switches lossless off. Files that can't reach the target show "Above target" on their card.
+- [x] Tested: a 24 MP photo hits 2 MB / 500 KB / 200 KB / 100 KB / 30 KB targets in about 1–7 s; a 6 MP PNG hits 300 KB / 40 KB in about 6 s.
+- [ ] Later: when Keep Metadata is on, target mode keeps only the rotation flag, not the other EXIF (Phase 5 strips GPS anyway). Speed up AVIF (about 30 s for 24 MP). Show the final quality and dimensions on the file card. Batch-test 100 real camera JPEGs (the "done when" check below).
 - **Done when:** 100 mixed camera JPEGs all come out ≤ 1 MB, look good on a phone, and the originals are unchanged.
 
 ### Phase 5 — Phone-ready output (about 1 day)

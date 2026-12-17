@@ -41,6 +41,8 @@ export namespace ICompressor {
     watermarkImageOpacity?: number;
     watermarkImageScale?: number;
     keepMetadata?: boolean;
+    /** Target file size in bytes. When set, every file is compressed locally to fit. */
+    targetSize?: number;
   };
 
   export enum Status {
@@ -69,6 +71,16 @@ export namespace ICompressor {
     hash: string;
     convert_results?: ConvertResult[];
     ssim: number;
+    /** Present when a target size was requested and the format supports it. */
+    target_size?: {
+      target: number;
+      reached: boolean;
+      quality?: number;
+      lossless?: boolean;
+      colours?: number;
+      width: number;
+      height: number;
+    };
   }
 
   export interface FailedItem {
@@ -560,8 +572,15 @@ export default class Compressor {
     });
   };
 
+  /** Lossless can't be steered to a file size, so target size mode is always lossy. */
+  private get lossless() {
+    return this.options.compressionType === CompressionType.Lossless && !this.options.targetSize;
+  }
+
   private createTasks = (files: FileInfo[]) => {
-    switch (this.options.compressionMode) {
+    // TinyPNG can't aim for a file size: in target size mode compress locally.
+    const mode = this.options.targetSize ? CompressionMode.Local : this.options.compressionMode;
+    switch (mode) {
       case CompressionMode.Auto: {
         return files.map((file) => () => {
           if (VALID_TINYPNG_IMAGE_EXTS.includes(file.ext)) {
@@ -642,7 +661,8 @@ export default class Compressor {
               watermark_image_path: this.options.watermarkImagePath,
               watermark_image_opacity: Number(this.options.watermarkImageOpacity),
               watermark_image_scale: Number(this.options.watermarkImageScale),
-              lossless: this.options.compressionType === CompressionType.Lossless,
+              lossless: this.lossless,
+              target_size: this.options.targetSize,
             },
             payload.options,
           ),
@@ -669,7 +689,7 @@ export default class Compressor {
   };
 
   png = async (file: FileInfo) => {
-    if (this.options.compressionType === CompressionType.Lossless) {
+    if (this.lossless) {
       return this.process('png/lossless', {
         input_path: file.path,
         process_options: {
@@ -695,7 +715,7 @@ export default class Compressor {
       process_options: {
         ...WEBP_COMPRESSION_LEVEL_PRESET[this.options.compressionLevel],
         force: true,
-        lossless: this.options.compressionType === CompressionType.Lossless,
+        lossless: this.lossless,
       },
     });
   };
@@ -705,7 +725,7 @@ export default class Compressor {
       input_path: file.path,
       process_options: {
         ...AVIF_COMPRESSION_LEVEL_PRESET[this.options.compressionLevel],
-        lossless: this.options.compressionType === CompressionType.Lossless,
+        lossless: this.lossless,
       },
     });
   };
@@ -722,10 +742,9 @@ export default class Compressor {
       process_options: {
         ...TIFF_COMPRESSION_LEVEL_PRESET[this.options.compressionLevel],
         force: true,
-        compression:
-          this.options.compressionType === CompressionType.Lossless
-            ? ICompressor.TiffCompressionEnum.Deflate
-            : ICompressor.TiffCompressionEnum.Jpeg,
+        compression: this.lossless
+          ? ICompressor.TiffCompressionEnum.Deflate
+          : ICompressor.TiffCompressionEnum.Jpeg,
       },
     });
   };

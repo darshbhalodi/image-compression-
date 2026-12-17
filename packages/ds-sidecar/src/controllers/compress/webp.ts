@@ -43,6 +43,9 @@ const OptionsSchema = z
     watermark_image_opacity: z.number().min(0).max(1).optional().default(1),
     watermark_image_scale: z.number().min(0).max(1).optional().default(0.15),
     keep_metadata: z.boolean().optional().default(false),
+    // Target file size in bytes; when set, quality (and if needed the
+    // dimensions) are chosen so the file fits. Ignored for GIF.
+    target_size: z.number().int().positive().optional(),
   })
   .optional()
   .default({});

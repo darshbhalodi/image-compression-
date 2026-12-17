@@ -44,6 +44,9 @@ export enum SettingsKey {
   Concurrency = 'concurrency',
   CompressionThresholdEnable = 'compression_threshold_enable',
   CompressionThresholdValue = 'compression_threshold_value',
+  CompressionTargetSizeEnable = 'compression_target_size_enable',
+  CompressionTargetSizeValue = 'compression_target_size_value',
+  CompressionTargetSizeUnit = 'compression_target_size_unit',
   CompressionOutput = 'compression_output',
   CompressionOutputSaveAsFileSuffix = 'compression_output_save_as_file_suffix',
   CompressionOutputSaveToFolder = 'compression_output_save_to_folder',
@@ -76,6 +79,21 @@ export enum CompressionType {
   Lossless = 'lossless',
   Lossy = 'lossy',
 }
+
+export enum TargetSizeUnit {
+  KB = 'KB',
+  MB = 'MB',
+}
+
+/** Quick picks for the target file size (toolbar and settings). */
+export const TARGET_SIZE_PRESETS: Array<{ value: number; unit: TargetSizeUnit }> = [
+  { value: 100, unit: TargetSizeUnit.KB },
+  { value: 200, unit: TargetSizeUnit.KB },
+  { value: 500, unit: TargetSizeUnit.KB },
+  { value: 1, unit: TargetSizeUnit.MB },
+  { value: 2, unit: TargetSizeUnit.MB },
+  { value: 5, unit: TargetSizeUnit.MB },
+];
 
 export enum CompressionOutputMode {
   Overwrite = 'overwrite',

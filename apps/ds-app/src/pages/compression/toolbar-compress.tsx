@@ -5,7 +5,7 @@ import useAppStore from '@/store/app';
 import useCompressionStore from '@/store/compression';
 import useSelector from '@/hooks/useSelector';
 import { SettingsKey, CompressionMode, CompressionOutputMode } from '@/constants';
-import { isValidArray, correctFloat, calProgress } from '@/utils';
+import { isValidArray, correctFloat, calProgress, getTargetSizeBytes } from '@/utils';
 import Compressor from '@/utils/compressor';
 import { humanSize } from '@/utils/fs';
 import { isString } from 'radash';
@@ -60,6 +60,9 @@ function ToolbarCompress() {
     [SettingsKey.CompressionWatermarkImageOpacity]: watermarkImageOpacity,
     [SettingsKey.CompressionWatermarkImageScale]: watermarkImageScale,
     [SettingsKey.CompressionKeepMetadata]: keepMetadata,
+    [SettingsKey.CompressionTargetSizeEnable]: targetSizeEnable,
+    [SettingsKey.CompressionTargetSizeValue]: targetSizeValue,
+    [SettingsKey.CompressionTargetSizeUnit]: targetSizeUnit,
   } = useSettingsStore(
     useSelector([
       SettingsKey.TinypngApiKeys,
@@ -86,8 +89,12 @@ function ToolbarCompress() {
       SettingsKey.CompressionWatermarkImageOpacity,
       SettingsKey.CompressionWatermarkImageScale,
       SettingsKey.CompressionKeepMetadata,
+      SettingsKey.CompressionTargetSizeEnable,
+      SettingsKey.CompressionTargetSizeValue,
+      SettingsKey.CompressionTargetSizeUnit,
     ]),
   );
+  const targetSize = getTargetSizeBytes(targetSizeEnable, targetSizeValue, targetSizeUnit);
   const t = useI18n();
   const r = useReport();
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -111,7 +118,12 @@ function ToolbarCompress() {
     const rejectedList = [];
     let startTime = Date.now();
     try {
-      if (compressionMode !== CompressionMode.Local && !isValidArray(tinypngApiKeys)) {
+      // Target size mode always compresses locally, so TinyPNG keys aren't needed.
+      if (
+        compressionMode !== CompressionMode.Local &&
+        !targetSize &&
+        !isValidArray(tinypngApiKeys)
+      ) {
         r('tinypng_api_keys_not_configured');
         const result = await message.confirm({
           title: t('tips.tinypng_api_keys_not_configured'),
@@ -210,6 +222,7 @@ function ToolbarCompress() {
         watermarkImageOpacity,
         watermarkImageScale,
         keepMetadata: keepMetadata,
+        targetSize,
       }).compress(
         files,
         (res) => {
@@ -234,6 +247,7 @@ function ToolbarCompress() {
             targetFile.originalTempPath = res.original_temp_path;
             targetFile.originalTempPathConverted = convertFileSrc(res.original_temp_path);
             targetFile.saveType = outputMode;
+            targetFile.targetSizeReached = res.target_size ? res.target_size.reached : undefined;
             if (isValidArray(res.convert_results)) {
               targetFile.convertResults = res.convert_results;
             }

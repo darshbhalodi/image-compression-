@@ -3,6 +3,7 @@ import Mode from './mode';
 import Section from '../section';
 import Output from './output';
 import Threshold from './threshold';
+import TargetSize from './target-size';
 import Type from './type';
 import Level from './level';
 import { useEffect, useRef } from 'react';
@@ -16,6 +17,7 @@ import useSettingsStore from '@/store/settings';
 
 export default function SettingsCompression() {
   const outputElRef = useRef<HTMLDivElement>(null);
+  const targetSizeElRef = useRef<HTMLDivElement>(null);
   const r = useReport();
 
   useEffect(() => {
@@ -38,10 +40,16 @@ export default function SettingsCompression() {
 
   useEffect(() => {
     const hash = window.location.hash;
-    if (outputElRef.current && hash === '#output') {
+    const el =
+      hash === '#output'
+        ? outputElRef.current
+        : hash === '#target-size'
+          ? targetSizeElRef.current
+          : null;
+    if (el) {
       setTimeout(() => {
-        outputElRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        outputElRef.current.classList.add('breathe-highlight');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        el.classList.add('breathe-highlight');
       }, 300);
     }
   }, []);
@@ -53,6 +61,9 @@ export default function SettingsCompression() {
         <Type />
         <Level />
         <Metadata />
+      </Card>
+      <Card ref={targetSizeElRef}>
+        <TargetSize />
       </Card>
       <Card ref={outputElRef}>
         <Output />

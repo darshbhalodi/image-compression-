@@ -104,6 +104,16 @@ const enUS = {
     'Specify the folder for storing compressed images, default to the system download folder.',
   'settings.compression.output.option.save_to_new_folder.choose': 'Choose Folder',
   //Settings.Compression.Threshold
+  // Settings.Compression.TargetSize
+  'settings.compression.target_size.title': 'Target File Size',
+  'settings.compression.target_size.description':
+    'Compress every photo to this size or smaller, for sharing on phones and WhatsApp. The best quality that fits is used; if needed the photo is also made smaller (never below 800 px). Works for JPG, PNG, WebP, AVIF and TIFF, and always compresses locally.',
+  'page.compression.target_size.any': 'Any size',
+  'page.compression.target_size.off': 'Off (no size limit)',
+  'page.compression.target_size.custom': 'Custom size…',
+  'page.compression.target_size.not_reached': 'Above target',
+  'page.compression.target_size.not_reached_tip':
+    'This photo could not be made small enough even at the minimum size and quality. The smallest possible file was saved.',
   'settings.compression.threshold.title': 'Compression Rate Limit',
   'settings.compression.threshold.description':
     'When the image compression rate is below the set threshold, saving will not be performed.',

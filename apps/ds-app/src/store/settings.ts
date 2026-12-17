@@ -12,6 +12,7 @@ import {
   ResizeFit,
   WatermarkType,
   WatermarkPosition,
+  TargetSizeUnit,
 } from '@/constants';
 import { downloadDir, appDataDir, join } from '@tauri-apps/api/path';
 import { copyFile } from '@tauri-apps/plugin-fs';
@@ -34,6 +35,9 @@ interface SettingsState {
   [SettingsKey.Concurrency]: number;
   [SettingsKey.CompressionThresholdEnable]: boolean;
   [SettingsKey.CompressionThresholdValue]: number;
+  [SettingsKey.CompressionTargetSizeEnable]: boolean;
+  [SettingsKey.CompressionTargetSizeValue]: number;
+  [SettingsKey.CompressionTargetSizeUnit]: TargetSizeUnit;
   [SettingsKey.CompressionOutput]: CompressionOutputMode;
   [SettingsKey.CompressionOutputSaveAsFileSuffix]: string;
   [SettingsKey.CompressionOutputSaveToFolder]: string;
@@ -87,6 +91,9 @@ const useSettingsStore = create(
       [SettingsKey.Concurrency]: 6,
       [SettingsKey.CompressionThresholdEnable]: false,
       [SettingsKey.CompressionThresholdValue]: 0.1,
+      [SettingsKey.CompressionTargetSizeEnable]: false,
+      [SettingsKey.CompressionTargetSizeValue]: 500,
+      [SettingsKey.CompressionTargetSizeUnit]: TargetSizeUnit.KB,
       [SettingsKey.CompressionOutput]: CompressionOutputMode.Overwrite,
       [SettingsKey.CompressionOutputSaveAsFileSuffix]: '_min',
       [SettingsKey.CompressionOutputSaveToFolder]: '',

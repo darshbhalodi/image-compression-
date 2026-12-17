@@ -4,7 +4,7 @@ import useCompressionStore from '@/store/compression';
 import WatchFileManager from './watch-file-manager';
 import { parsePaths, humanSize } from '@/utils/fs';
 import { VALID_IMAGE_EXTS } from '@/constants';
-import { isValidArray, correctFloat } from '@/utils';
+import { isValidArray, correctFloat, getTargetSizeBytes } from '@/utils';
 import Compressor, { ICompressor } from '@/utils/compressor';
 import { SettingsKey } from '@/constants';
 import { isString } from 'radash';
@@ -67,6 +67,9 @@ function CompressionWatch() {
         [SettingsKey.CompressionWatermarkImageOpacity]: watermarkImageOpacity,
         [SettingsKey.CompressionWatermarkImageScale]: watermarkImageScale,
         [SettingsKey.CompressionKeepMetadata]: keepMetadata,
+        [SettingsKey.CompressionTargetSizeEnable]: targetSizeEnable,
+        [SettingsKey.CompressionTargetSizeValue]: targetSizeValue,
+        [SettingsKey.CompressionTargetSizeUnit]: targetSizeUnit,
       } = useSettingsStore.getState();
 
       eventEmitter.emit('update_file_item', 'all');
@@ -99,6 +102,7 @@ function CompressionWatch() {
         watermarkImageOpacity,
         watermarkImageScale,
         keepMetadata,
+        targetSize: getTargetSizeBytes(targetSizeEnable, targetSizeValue, targetSizeUnit),
       }).compress(
         files,
         (res) => {
@@ -122,6 +126,7 @@ function CompressionWatch() {
             targetFile.originalTempPath = res.original_temp_path;
             targetFile.originalTempPathConverted = convertFileSrc(res.original_temp_path);
             targetFile.saveType = outputMode;
+            targetFile.targetSizeReached = res.target_size ? res.target_size.reached : undefined;
             historys.current.add(res.hash);
             if (isValidArray(res.convert_results)) {
               targetFile.convertResults = res.convert_results;

@@ -101,6 +101,16 @@ export default {
     '指定已压缩图片的存放文件夹，默认为系统下载文件夹',
   'settings.compression.output.option.save_to_new_folder.choose': '选择文件夹',
   //Settings.Compression.Threshold
+  // Settings.Compression.TargetSize
+  'settings.compression.target_size.title': '目标文件大小',
+  'settings.compression.target_size.description':
+    '将每张照片压缩到此大小或更小，便于在手机上分享。会使用能满足大小的最佳质量，必要时也会缩小尺寸（不小于 800 像素）。支持 JPG、PNG、WebP、AVIF 和 TIFF，始终使用本地压缩。',
+  'page.compression.target_size.any': '任意大小',
+  'page.compression.target_size.off': '关闭（不限大小）',
+  'page.compression.target_size.custom': '自定义大小…',
+  'page.compression.target_size.not_reached': '超出目标',
+  'page.compression.target_size.not_reached_tip':
+    '即使使用最小尺寸和质量，这张照片仍无法压缩到目标大小，已保存可得到的最小文件。',
   'settings.compression.threshold.title': '压缩率限制',
   'settings.compression.threshold.description': '当图片压缩率低于设置阈值时，不进行保存',
   // Settings.Compression.Convert
@@ -239,7 +249,8 @@ export default {
   'settings.about.feedback.description': '优化建议、Bug反馈、功能需求等',
   // Settings.About.Detail
   'settings.about.detail.title': '官网',
-  'settings.about.detail.description': 'DS Compression 由 Shivam Dynamic 出品，访问官网获取支持与更多服务。',
+  'settings.about.detail.description':
+    'DS Compression 由 Shivam Dynamic 出品，访问官网获取支持与更多服务。',
   // Tray
   'tray.open': '打开',
   'tray.settings': '设置',

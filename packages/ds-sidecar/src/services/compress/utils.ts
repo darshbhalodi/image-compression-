@@ -8,7 +8,8 @@ import { isValidArray, isWindows, getFileSize, hashFile } from '../../utils';
 import path from 'node:path';
 import { ConvertFormat, SaveMode } from '../../constants';
 import { createOutputPath, copyFileToTemp, createOutputPathTempPath } from '../../utils';
-import { rename, unlink, copyFile } from 'node:fs/promises';
+import { rename, unlink, copyFile, writeFile } from 'node:fs/promises';
+import { encodeToTargetSize, supportsTargetSize, TargetSizeResult } from './target-size';
 import { calCompressionRate } from '../../utils';
 
 type Format = keyof FormatEnum;
@@ -77,6 +78,7 @@ export async function saveImage(
   originalSize: number,
   options: any,
   process_options: any,
+  orientation?: number,
 ) {
   // 获取输出路径
   const outputPath = await createOutputPath(inputPath, {
@@ -89,13 +91,31 @@ export async function saveImage(
   // 创建输出临时文件
   const outputTempPath = createOutputPathTempPath(outputPath);
   // 输出到临时文件
-  const { size: compressedSize } = await stream
-    .toFormat(format, process_options)
-    .toFile(outputTempPath);
+  let compressedSize: number;
+  let targetSize: TargetSizeResult | undefined;
+  if (options.target_size > 0 && supportsTargetSize(format)) {
+    // Target size mode: best quality that fits in options.target_size bytes.
+    targetSize = await encodeToTargetSize(
+      stream,
+      format,
+      process_options,
+      options.target_size,
+      orientation,
+    );
+    await writeFile(outputTempPath, targetSize.data);
+    compressedSize = targetSize.size;
+  } else {
+    ({ size: compressedSize } = await stream
+      .toFormat(format, process_options)
+      .toFile(outputTempPath));
+  }
   // 计算压缩率
   const compressionRate = calCompressionRate(originalSize, compressedSize);
   // 判断是否需要压缩
-  const availableCompressRate = compressionRate >= (options.limit_compress_rate || 0);
+  // In target size mode the threshold is ignored: keep whichever file is smaller.
+  const availableCompressRate = targetSize
+    ? compressedSize < originalSize
+    : compressionRate >= (options.limit_compress_rate || 0);
   // 如果需要压缩，则重命名临时文件到输出路径
   if (availableCompressRate) {
     await rename(outputTempPath, outputPath);
@@ -111,6 +131,7 @@ export async function saveImage(
     originalEctypePath,
     compressedSize,
     compressionRate,
+    targetSize,
   };
 }
 
@@ -145,8 +166,16 @@ export async function processImage(
     options.convert_types,
     options.convert_alpha,
   );
-  const { availableCompressRate, originalEctypePath, compressedSize, compressionRate } =
-    await saveImage(transformer, input_path, format, originalSize, options, process_options);
+  const { availableCompressRate, originalEctypePath, compressedSize, compressionRate, targetSize } =
+    await saveImage(
+      transformer,
+      input_path,
+      format,
+      originalSize,
+      options,
+      process_options,
+      originalMetadata.orientation,
+    );
 
   return {
     input_path,
@@ -159,5 +188,17 @@ export async function processImage(
     hash: await hashFile(outputPath),
     convert_results,
     original_metadata: originalMetadata,
+    target_size: targetSize
+      ? {
+          target: options.target_size,
+          // The original is kept when it is already smaller than the result.
+          reached: availableCompressRate ? targetSize.reached : originalSize <= options.target_size,
+          quality: targetSize.quality,
+          lossless: targetSize.lossless,
+          colours: targetSize.colours,
+          width: targetSize.width,
+          height: targetSize.height,
+        }
+      : undefined,
   };
 }

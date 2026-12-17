@@ -3,6 +3,7 @@ import ToolbarCompress from './toolbar-compress';
 import { Separator } from '@/components/ui/separator';
 import ToolbarReset from './toolbar-exit';
 import ToolbarInfo from './toolbar-info';
+import ToolbarTargetSize from './toolbar-target-size';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { TooltipProvider } from '@/components/ui/tooltip';
 export interface ToolbarProps {
@@ -13,9 +14,11 @@ function Toolbar(props: ToolbarProps) {
   const { mode } = props;
   return (
     <TooltipProvider delayDuration={100}>
-      <div className='mx-auto max-w-sm rounded-xl border bg-background px-2 py-1 shadow-lg dark:border-neutral-600 dark:bg-neutral-800'>
+      <div className='bg-background mx-auto max-w-md rounded-xl border px-2 py-1 shadow-lg dark:border-neutral-600 dark:bg-neutral-800'>
         <div className='flex items-center justify-center gap-2'>
           <ToolbarInfo />
+          <Separator orientation='vertical' />
+          <ToolbarTargetSize />
           {mode === 'classic' && (
             <>
               <Separator orientation='vertical' />
