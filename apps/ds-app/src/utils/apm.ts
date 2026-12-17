@@ -1,10 +1,4 @@
 import * as Sentry from '@sentry/react';
-import { init } from '@aptabase/web';
-
-init(__DS_ABE_KEY__, {
-  isDebug: import.meta.env.DEV,
-  appVersion: __DS_VERSION__,
-});
 
 Sentry.init({
   dsn: __DS_SENTRY_DSN__,

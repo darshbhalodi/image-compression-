@@ -3,7 +3,6 @@ import * as Sentry from '@sentry/react';
 import { destroyAppMenu } from './menu';
 import { destroyTray } from './tray';
 import useAppStore from '@/store/app';
-import { trackEvent } from '@aptabase/web';
 export const validTinifyExts = [
   'png',
   'jpg',
@@ -177,18 +176,5 @@ export async function reloadApp() {
   window.location.reload();
 }
 
-export class ReportError extends Error {
-  cause: Error;
-  constructor(error: Error) {
-    super(`Report Failed: ${error.message}`);
-    this.name = 'ReportError';
-  }
-}
-
-export const report = (event: string, payload?: Record<string, any>) => {
-  try {
-    trackEvent(event, payload).catch((error) => {
-      captureError(new ReportError(error));
-    });
-  } catch (_) {}
-};
+// Usage analytics are switched off (see hooks/useReport.ts).
+export const report = (_event: string, _payload?: Record<string, any>) => {};

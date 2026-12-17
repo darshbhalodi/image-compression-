@@ -51,7 +51,7 @@ const useAppStore = create(
         try {
           await get().destroySidecar();
           if (getCurrentWebviewWindow().label === 'main') {
-            if (isProd) {
+            if (isProd || !__DS_DEV_SIDECAR__) {
               const command = Command.sidecar('binaries/ds-sidecar', '', {
                 env: {
                   DS_SIDECAR_ENABLE: 'true',

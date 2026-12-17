@@ -17,8 +17,6 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@aptabase/react": "^0.4.0",
-    "@aptabase/web": "^0.4.3",
     "@hookform/resolvers": "^3.10.0",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@radix-ui/react-alert-dialog": "^1.1.6",

@@ -46,7 +46,7 @@ cd ..\..
 pnpm dev-app
 ```
 
-To work on the sidecar alone: `pnpm dev-sidecar:server` (serves on port 3000).
+`pnpm dev-app` starts the bundled sidecar exe from `src-tauri/binaries/`, so rebuild it (step 2) after changing sidecar code. To work on the sidecar with live reload instead, run `pnpm dev-sidecar:server` (port 3000) in one terminal and start the app with `DS_DEV_SIDECAR=1` in another.
 
 ### Project layout
 
