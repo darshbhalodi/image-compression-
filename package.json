@@ -1,21 +1,17 @@
 {
-  "name": "@picsharp/monorepo",
+  "name": "@ds-compression/monorepo",
   "private": true,
-  "version": "2.2.7",
+  "version": "1.0.0",
   "author": {
-    "name": "AkiraBit",
-    "email": "fengyvxiu@gmail.com"
+    "name": "Shivam Dynamic",
+    "url": "https://shivam-dynamic.vercel.app/"
   },
   "license": "AGPL-3.0",
-  "repository": "AkiraBit/PicSharp",
-  "homepage": "https://github.com/AkiraBit/PicSharp",
-  "bugs": {
-    "url": "https://github.com/AkiraBit/PicSharp/issues"
-  },
+  "homepage": "https://shivam-dynamic.vercel.app/",
   "scripts": {
-    "dev-sidecar:server": "cross-env PICSHARP_SIDECAR_ENABLE=true PICSHARP_SIDECAR_CLUSTER=false npm --prefix packages/picsharp-sidecar run dev",
-    "dev-sidecar:cli": "cross-env PICSHARP_SIDECAR_MODE=cli npm --prefix packages/picsharp-sidecar run dev",
-    "dev-app": "pnpm --filter @picsharp/picsharp-app tauri dev"
+    "dev-sidecar:server": "cross-env DS_SIDECAR_ENABLE=true DS_SIDECAR_CLUSTER=false npm --prefix packages/ds-sidecar run dev",
+    "dev-sidecar:cli": "cross-env DS_SIDECAR_MODE=cli npm --prefix packages/ds-sidecar run dev",
+    "dev-app": "pnpm --filter @ds-compression/app tauri dev"
   },
   "devDependencies": {
     "@types/node": "^20.11.17",

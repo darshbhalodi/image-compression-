@@ -1,1 +1,0 @@
-# PicSharp Sidecar

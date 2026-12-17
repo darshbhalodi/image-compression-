@@ -3,6 +3,7 @@
 **Product:** DS Compression, a photo compression and conversion app for studios
 **Company:** Shivam Dynamic — https://shivam-dynamic.vercel.app/
 **Platform:** Windows 10/11, x64
+**Status:** Phase 0 is done except running the desktop app, which needs Rust. Phase 1 (rebrand) is done.
 **Based on:** PicSharp v2.2.7 by AkiraBit (AGPL-3.0). This folder started as an unmodified copy of that source.
 
 ---
@@ -53,22 +54,26 @@ A studio receives camera photos that won't open on phones, or are too big to sen
 Each phase ends with something that runs. Do them in order.
 
 ### Phase 0 — Setup and baseline (about 0.5 day)
-- [ ] Install the tools: Rust (stable, MSVC), Node 20+, pnpm 9+, Visual Studio Build Tools (C++), WebView2 Runtime.
-- [ ] `git init` and commit the untouched source as the baseline.
-- [ ] Fix the dev scripts for Windows: `VAR=x cmd` doesn't work in Windows shells, so switch to `cross-env`.
-- [ ] Build the sidecar (`build-sea:win-x64`), copy it to `src-tauri/binaries/`, and run `pnpm tauri dev`.
+- [x] Node 26, pnpm 9.15, git and WebView2 are installed.
+- [ ] **Still to install:** Rust (stable, MSVC) and Visual Studio Build Tools (C++). These are needed for `pnpm dev-app`.
+- [x] `git init` and commit the untouched source as the baseline.
+- [x] Fix the dev scripts for Windows: `VAR=x cmd` doesn't work in Windows shells, so switch to `cross-env`.
+- [x] The sidecar is installed with npm and its own `package-lock.json`, as upstream CI does, and is no longer in the pnpm workspace. Under pnpm, the newer pkg version can't fetch a Node 20 base binary.
+- [x] Build the sidecar (`build-sea:win-x64`) and copy it to `src-tauri/binaries/`. Tested: it starts, pings, compresses, and watch mode streams events.
+- [ ] Run `pnpm dev-app`. This is blocked until Rust and the C++ tools are installed.
 - **Done when:** the original app runs from source on this PC, unchanged.
 
 ### Phase 1 — Rebrand (about 1–2 days)
 "PicSharp" appears 232 times in 53 files. Change them group by group:
-- [ ] **Config:** `package.json` ×3, `Cargo.toml` ×2, `tauri.conf.json` and the per-OS configs, `capabilities/*.json`, `pnpm-workspace.yaml`.
-- [ ] **Folders:** rename `apps/picsharp-app` → `apps/ds-app` and `packages/picsharp-sidecar` → `packages/ds-sidecar`, then fix the paths.
-- [ ] **Rust:** `lib.rs`, `main.rs`, `window.rs`, `command.rs` (the sidecar kill name), `bin/cli.rs`.
-- [ ] **Frontend:** `store/app.ts` (sidecar name and env vars), `utils/window.ts`, `menu.ts`, `tray.ts`, `vite.config.ts`, `vite-env.d.ts`, `index.html`.
-- [ ] **Sidecar:** `config/index.ts`, `index.ts`, `app.ts`, `thread-pool.ts`, `apm.ts` (env var names).
-- [ ] **Text:** `i18n/locales/en-US.ts`; decide whether to keep `zh-CN`. Also the About page (`settings/about/*`: version, links, feedback) and the update page.
-- [ ] **Visuals:** app icons (`src-tauri/icons/*`, `public/favicon.ico`, `src/assets/logo*.png`), the brand colours in the Tailwind theme, and the Courier Prime font.
-- [ ] **Docs:** new `README.md` with "Based on PicSharp" credit. Replace `doc/` screenshots. Delete CONTRIBUTING and the issue templates or rewrite them.
+- [x] **Config:** `package.json` ×3, `Cargo.toml` ×2, `tauri.conf.json` and the per-OS configs, `capabilities/*.json`, `pnpm-workspace.yaml`.
+- [x] **Folders:** rename `apps/picsharp-app` → `apps/ds-app` and `packages/picsharp-sidecar` → `packages/ds-sidecar`, then fix the paths.
+- [x] **Rust:** `lib.rs`, `main.rs`, `window.rs`, `command.rs` (the sidecar kill name), `bin/cli.rs`.
+- [x] **Frontend:** `store/app.ts` (sidecar name and env vars), `utils/window.ts`, `menu.ts`, `tray.ts`, `vite.config.ts`, `vite-env.d.ts`, `index.html`.
+- [x] **Sidecar:** `config/index.ts`, `index.ts`, `app.ts`, `thread-pool.ts`, `apm.ts` (env var names).
+- [x] **Text:** `i18n/locales/en-US.ts`, plus `zh-CN` (kept and translated for now). Also the About page (`settings/about/*`: version, links, feedback) and the update page.
+- [x] **Visuals:** app icons generated from `brand/ds-logo.svg` (`src-tauri/icons/*`, favicon, sidebar logo). The brand palette was added to Tailwind as `brand.blue/orange/cream/ink`.
+- [ ] **Moved to Phase 7:** restyling the UI to use the brand colours, since the components use fixed grey classes everywhere. Courier Prime is left out of the UI because it's hard to read at small sizes.
+- [x] **Docs:** new `README.md` with "Based on PicSharp" credit. Replace `doc/` screenshots. Delete CONTRIBUTING and the issue templates or rewrite them.
 - **Done when:** the app installs as "DS Compression" with your icon, and `grep -ri picsharp` finds only the credit lines.
 
 ### Phase 2 — Remove the original author's services (about 0.5 day)

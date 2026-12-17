@@ -1,4 +1,4 @@
-# The sidecar (packages/picsharp-sidecar) is installed with npm and its own
+# The sidecar (packages/ds-sidecar) is installed with npm and its own
 # package-lock.json, as upstream CI does, so pkg sees a flat node_modules.
 packages:
   - 'apps/*'

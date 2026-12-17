@@ -3,8 +3,8 @@
 version = 3
 
 [[package]]
-name = "PicSharp"
-version = "1.0.1"
+name = "ds-compression"
+version = "1.0.0"
 dependencies = [
  "arboard",
  "base64 0.21.7",

@@ -1,0 +1,10 @@
+{
+  "releases": {
+    "1.0.0": {
+      "date": "2026-12-17",
+      "notes": [
+        "🎉 First release of DS Compression by Shivam Dynamic, based on PicSharp v2.2.7 by AkiraBit (AGPL-3.0)."
+      ]
+    }
+  }
+}

@@ -1,14 +1,14 @@
 [workspace]
 members = [
-  "apps/picsharp-app/src-tauri",
+  "apps/ds-app/src-tauri",
 ]
 resolver = "2"
 
 [workspace.package]
-authors = ["JaylenLee117"]
+authors = ["Shivam Dynamic"]
 license = "AGPL-3.0"
-homepage = "https://github.com/AkiraBit/PicSharp"
-repository = "https://github.com/AkiraBit/PicSharp"
+homepage = "https://shivam-dynamic.vercel.app/"
+repository = "https://shivam-dynamic.vercel.app/"
 categories = []
 edition = "2021"
 rust-version = "1.82.0"
