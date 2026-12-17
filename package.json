@@ -13,12 +13,13 @@
     "url": "https://github.com/AkiraBit/PicSharp/issues"
   },
   "scripts": {
-    "dev-sidecar:server": "PICSHARP_SIDECAR_ENABLE=true PICSHARP_SIDECAR_CLUSTER=false pnpm --filter @picsharp/picsharp-sidecar dev",
-    "dev-sidecar:cli": "PICSHARP_SIDECAR_MODE=cli pnpm --filter @picsharp/picsharp-sidecar dev",
+    "dev-sidecar:server": "cross-env PICSHARP_SIDECAR_ENABLE=true PICSHARP_SIDECAR_CLUSTER=false npm --prefix packages/picsharp-sidecar run dev",
+    "dev-sidecar:cli": "cross-env PICSHARP_SIDECAR_MODE=cli npm --prefix packages/picsharp-sidecar run dev",
     "dev-app": "pnpm --filter @picsharp/picsharp-app tauri dev"
   },
   "devDependencies": {
     "@types/node": "^20.11.17",
+    "cross-env": "^7",
     "eslint": "^9",
     "eslint-config-prettier": "^9.1.0",
     "husky": "^9.1.6",
