@@ -8,7 +8,5 @@ resolver = "2"
 authors = ["Shivam Dynamic"]
 license = "AGPL-3.0"
 homepage = "https://shivam-dynamic.vercel.app/"
-repository = "https://shivam-dynamic.vercel.app/"
-categories = []
 edition = "2021"
 rust-version = "1.82.0"

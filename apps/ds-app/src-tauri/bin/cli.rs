@@ -1,6 +1,5 @@
 use clap::{Arg, ArgAction, Command};
 use serde_json::json;
-use std::fs;
 use std::path::Path;
 use std::process::Command as ProcessCommand;
 

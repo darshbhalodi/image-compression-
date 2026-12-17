@@ -3,7 +3,7 @@
 **Product:** DS Compression, a photo compression and conversion app for studios
 **Company:** Shivam Dynamic — https://shivam-dynamic.vercel.app/
 **Platform:** Windows 10/11, x64
-**Status:** Phase 0 is done except running the desktop app, which needs Rust. Phase 1 (rebrand) is done.
+**Status:** Phase 0 (setup) and Phase 1 (rebrand) are done. The app builds and runs from source on Windows, and unused upstream code was cleaned out.
 **Based on:** PicSharp v2.2.7 by AkiraBit (AGPL-3.0). This folder started as an unmodified copy of that source.
 
 ---
@@ -55,12 +55,13 @@ Each phase ends with something that runs. Do them in order.
 
 ### Phase 0 — Setup and baseline (about 0.5 day)
 - [x] Node 26, pnpm 9.15, git and WebView2 are installed.
-- [ ] **Still to install:** Rust (stable, MSVC) and Visual Studio Build Tools (C++). These are needed for `pnpm dev-app`.
+- [x] Rust (stable, MSVC) and Visual Studio 2022 Build Tools (C++) are installed.
 - [x] `git init` and commit the untouched source as the baseline.
 - [x] Fix the dev scripts for Windows: `VAR=x cmd` doesn't work in Windows shells, so switch to `cross-env`.
 - [x] The sidecar is installed with npm and its own `package-lock.json`, as upstream CI does, and is no longer in the pnpm workspace. Under pnpm, the newer pkg version can't fetch a Node 20 base binary.
 - [x] Build the sidecar (`build-sea:win-x64`) and copy it to `src-tauri/binaries/`. Tested: it starts, pings, compresses, and watch mode streams events.
-- [ ] Run `pnpm dev-app`. This is blocked until Rust and the C++ tools are installed.
+- [x] Run `pnpm dev-app`: the DS Compression window opens.
+- [x] Cleanup: removed dead Rust code (`image_processor/`, `tinify.rs`, `stream.rs`, `upload.rs`, unused functions) and 13 unused crates; 14 unused frontend files and 8 npm packages; unused sidecar files and 7 npm packages; the duplicate `package-lock.json` files, the stale inner `Cargo.lock` and `.changeset/`. macOS and Linux support is kept: it is compiled out on Windows.
 - **Done when:** the original app runs from source on this PC, unchanged.
 
 ### Phase 1 — Rebrand (about 1–2 days)
@@ -78,7 +79,7 @@ Each phase ends with something that runs. Do them in order.
 
 ### Phase 2 — Remove the original author's services (about 0.5 day)
 - [ ] **Sentry** (`utils/apm.ts`, sidecar `apm.ts`): remove it, or switch to your own DSN.
-- [ ] **Aptabase analytics** (`main.tsx`, `useReport.ts`, `utils/index.ts`, the Rust plugin): remove it. It currently sends file paths, which you don't want for client photos.
+- [ ] **Aptabase analytics** (`main.tsx`, `useReport.ts`, `utils/index.ts`, `utils/apm.ts`; the Rust plugin is already gone): remove it. It currently sends file paths, which you don't want for client photos.
 - [ ] **Auto-updater:** it points to AkiraBit's GitHub. Turn it off, or create your own GitHub repo and signing key (`pnpm tauri signer generate`).
 - [ ] **TinyPNG:** keep it as an optional online mode, or remove it so the app is fully offline and private.
 - [ ] Tighten `capabilities/default.json`: remove the `https://*` remote access and the Sentry and Aptabase URLs.

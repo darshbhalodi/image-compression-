@@ -1,23 +1,15 @@
-use dotenvy_macro::dotenv;
 use inspect::Inspect;
 use log::{error, info};
 use std::fs;
 use std::path::PathBuf;
 use tauri::path::BaseDirectory;
-use tauri::{
-    menu::{Menu, MenuItem},
-    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-};
 use tauri::{AppHandle, Emitter, Listener, Manager, Url};
-use tauri_plugin_aptabase::EventTracker;
 use tauri_plugin_fs::FsExt;
 mod clipboard;
 mod command;
 mod file;
 mod file_ext;
-// mod image_processor;
 mod inspect;
-// mod tinify;
 #[cfg(target_os = "macos")]
 #[macro_use]
 extern crate cocoa;
@@ -27,7 +19,6 @@ extern crate cocoa;
 extern crate objc;
 #[cfg(target_os = "macos")]
 mod macos;
-mod upload;
 mod window;
 
 fn init_settings(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
@@ -107,47 +98,6 @@ fn set_window_open_with_files(app: &AppHandle, files: Vec<PathBuf>) {
     } else {
         error!("[set_window_open_with_files] -> Failed to get main window");
     }
-}
-
-#[allow(unused_variables)]
-#[allow(dead_code)]
-#[cfg(desktop)]
-fn set_tray(app: &AppHandle) -> Result<(), tauri::Error> {
-    let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&quit_i])?;
-    let tray: tauri::tray::TrayIcon = TrayIconBuilder::new()
-        .icon(app.default_window_icon().unwrap().clone())
-        .icon_as_template(true)
-        // .menu(&menu)
-        .on_tray_icon_event(|tray, event| match event {
-            TrayIconEvent::Click {
-                button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
-                ..
-            } => {
-                let app = tray.app_handle();
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.show();
-                    let _ = window.set_focus();
-                }
-            }
-            _ => {
-                log::info!("unhandled event {event:?}");
-            }
-        })
-        .build(app)
-        .map_err(|e| {
-            log::error!("Failed to build tray icon: {}", e);
-            e
-        })?;
-    Ok(())
-}
-
-#[derive(Clone, serde::Serialize)]
-#[allow(dead_code)]
-struct Payload {
-    args: Vec<String>,
-    cwd: String,
 }
 
 fn get_files_from_argv(argv: Vec<String>) -> Vec<PathBuf> {
@@ -239,10 +189,6 @@ pub fn run() {
             file::ipc_copy_image,
             file::ipc_get_file_name,
             clipboard::ipc_parse_clipboard_images,
-            // tinify::ipc_tinify,
-            // image_processor::compressors::ipc_compress_images,
-            // image_processor::compressors::ipc_compress_single_image,
-            // image_processor::compressors::ipc_is_apng,
             command::ipc_open_system_preference_notifications,
             command::ipc_kill_processes_by_name,
             command::ipc_kill_ds_sidecar_processes,

@@ -1,17 +1,12 @@
 use std::{
     error::Error,
     mem,
-    path::{Path, PathBuf},
-    sync::{
-        atomic::{AtomicUsize, Ordering},
-        Arc, Mutex,
-    },
+    path::PathBuf,
+    sync::{Arc, Mutex},
 };
 
 use tauri::{AppHandle, Emitter, Listener, Manager};
 use tauri_plugin_fs::FsExt;
-
-static ID: AtomicUsize = AtomicUsize::new(0);
 
 #[derive(Debug)]
 pub struct Inspect {
@@ -89,10 +84,6 @@ impl Inspect {
         self.error_string(err.to_string());
     }
 
-    pub fn allow_file(&self, paths: &Vec<PathBuf>) {
-        let mut state = self.state.lock().unwrap();
-        state.allow_file(&self.app, paths)
-    }
 }
 
 #[derive(Debug)]

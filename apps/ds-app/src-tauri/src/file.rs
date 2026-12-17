@@ -11,14 +11,6 @@ use std::path::{Path, PathBuf};
 use tauri::ipc::Response;
 use walkdir::{DirEntry, WalkDir};
 
-pub fn convert_file_src(orig_path: &str) -> Result<String, io::Error> {
-    let base = "asset://localhost/";
-    let path = dunce::canonicalize(orig_path)?;
-    let path_lossy = path.to_string_lossy().into_owned();
-    let encoded = urlencoding::encode(&path_lossy);
-    Ok(format!("{}{}", base, encoded))
-}
-
 pub fn get_file_disk_size(path: &str, metadata: Option<&Metadata>) -> Result<u64, io::Error> {
     let size = if let Some(md) = metadata {
         Path::new(path).size_on_disk_fast(md)?
@@ -163,23 +155,6 @@ pub fn count_valid_files(paths: Vec<String>, valid_exts: Vec<String>) -> usize {
                     .unwrap_or(false)
         })
         .count()
-}
-
-pub fn format_file_size(bytes: u64) -> String {
-    if bytes == 0 {
-        return "0B".to_string();
-    }
-
-    let units = ["B", "KB", "MB", "GB", "TB"];
-    let k: f64 = 1024.0;
-    let i = (bytes as f64).log(k).floor() as usize;
-
-    let size = bytes as f64 / k.powi(i as i32);
-    if (size.fract() * 100.0).abs() < f64::EPSILON {
-        format!("{}{}", size.floor(), units[i])
-    } else {
-        format!("{:.2}{}", size, units[i])
-    }
 }
 
 pub fn is_file_in_directory(file_path: &str, dir_path: &str) -> Result<bool, io::Error> {
